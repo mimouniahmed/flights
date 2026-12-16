@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparateur de vols multi-pays</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Comparateur de vols multi-pays</h1>
+  <p class="sub">Le même vol, vu depuis plusieurs pays. Tous les prix sont convertis en EUR.</p>
+  <nav><button class="tab on" data-tab="flex">Quand partir ?</button><button class="tab" data-tab="exact">Date précise</button></nav>
+</header>
+
+<section id="flex" class="pane">
+  <form id="ff">
+    <label>De <input name="from" value="PAR" maxlength="3" required></label>
+    <label>Vers <input name="to" value="TYO" maxlength="3" required></label>
+    <label>Séjour min (jours) <input name="min" type="number" value="10" min="1" max="60" required></label>
+    <label>Séjour max (jours) <input name="max" type="number" value="15" min="1" max="60" required></label>
+    <label>Sur les <select name="months"><option>3</option><option selected>6</option><option>9</option></select></label>
+    <span class="unit">prochains mois</span>
+    <label>Source <select name="source" id="calsrc"><option value="auto">automatique</option></select></label>
+    <button>Chercher</button>
+  </form>
+  <div class="banner" id="fbanner" hidden></div>
+  <div class="flexgrid">
+    <section>
+      <h2>Prix le plus bas selon le jour de départ <small id="refnote"></small></h2>
+      <div class="legend"><span>plus cher</span><span class="ramp"></span><span>moins cher</span></div>
+      <div id="heat"></div>
+    </section>
+    <section>
+      <h2>Meilleures périodes, comparées par pays</h2>
+      <table><thead><tr><th>Aller</th><th>Retour</th><th>Durée</th><th>Prix en France</th><th>Meilleur pays</th><th>Économie</th><th></th></tr></thead>
+      <tbody id="top"></tbody></table>
+      <p class="note" id="fmeta"></p>
+    </section>
+  </div>
+</section>
+
+<section id="exact" class="pane" hidden>
+  <form id="f">
+    <label>De <input name="from" value="PAR" maxlength="3" required></label>
+    <label>Vers <input name="to" value="TYO" maxlength="3" required></label>
+    <label>Aller <input name="date" type="date" required></label>
+    <label>Retour <input name="return" type="date"></label>
+    <button>Comparer</button>
+  </form>
+  <div class="banner" id="banner" hidden></div>
+  <main>
+    <section><h2>Prix le plus bas par pays</h2><ol id="ranking"></ol></section>
+    <section><h2>Offres <small id="count"></small></h2>
+      <table><thead><tr><th>Prix</th><th>Prix local</th><th>Pays</th><th>Site</th><th>Compagnie</th><th>Escales</th><th>Durée</th></tr></thead>
+      <tbody id="offers"></tbody></table>
+    </section>
+  </main>
+  <p class="note" id="meta"></p>
+</section>
+<section id="budget"><h2>Verrou budgétaire <small>quota gratuit restant, aucune dépense possible</small></h2><ul id="blist"></ul></section>
+<div id="tip" hidden></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
