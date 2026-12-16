@@ -16,6 +16,6 @@ test('découpage en tranches', () => {
   assert.deepEqual(monthsBetween('2026-11-20', '2027-02-01'), ['2026-11', '2026-12', '2027-01', '2027-02']);
 });
 test('Travelpayouts : nombre de requêtes raisonnable pour 6 mois', () => {
-  const n = tp.estimate({ start: '2027-01-01', end: '2027-06-30', maxDays: 15 });
+  const n = tp.estimate({ from: 'PAR', to: 'TYO', start: '2027-01-01', end: '2027-06-30', maxDays: 15 });
   assert.ok(n >= 6 && n <= 18, String(n));
 });

@@ -18,9 +18,10 @@ function season(iso) {
 }
 
 export default {
-  id: 'demo', label: 'Calendrier démo (simulé)', simulated: true, free: true,
+  id: 'demo', label: 'Calendrier démo (simulé)', simulated: true, free: true, marketAware: true,
   enabled: () => true,
   estimate: () => 0,
+  routes: (q) => ({ searched: [`${q.from}→${q.to}`], omitted: [] }),
   async scan({ start: outStart, end: outEnd, minDays, maxDays, market }) {
     const retStart = addDays(outStart, minDays), retEnd = addDays(outEnd, maxDays);
     const { rates } = await getRates();

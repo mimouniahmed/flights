@@ -24,6 +24,7 @@ async function submit(form, url, render, banner) {
   finally { btn.disabled = false; btn.textContent = label; }
 }
 
+const covText = (c) => (c ? `Trajets cherchés : ${c.searched.join(", ")}${c.omitted.length ? " (" + c.omitted.join("; ") + ")" : ""}` : "");
 /* ---------- Recherche sans date ---------- */
 // Rampe séquentielle bleue (une seule teinte) : plus foncé = moins cher.
 const RAMP = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
@@ -33,7 +34,7 @@ function renderFlex(j) {
   if (j.source.simulated) b.push('Prix simulés (fictifs) : aucune clé API dans .env. Voir COMPTES.md.');
   if (j.errors.length) b.push(`${j.errors.length} requête(s) en échec : ${[...new Set(j.errors.map((e) => e.error))].slice(0, 2).join(' / ')}`);
   $('#fbanner').hidden = !b.length; $('#fbanner').textContent = b.join(' ');
-  $('#refnote').textContent = `(vu depuis la France, séjour de ${j.query.minDays} à ${j.query.maxDays} j)`;
+  $('#refnote').textContent = `(${j.query.fromLabel} → ${j.query.toLabel}, vu depuis la France, séjour de ${j.query.minDays} à ${j.query.maxDays} j)`;
 
   const prices = j.heatmap.map((h) => h.priceEUR);
   const lo = Math.min(...prices), hi = Math.max(...prices);
@@ -64,14 +65,16 @@ function renderFlex(j) {
   $('#top').innerHTML = j.top.map((t) => {
     const fr = t.prices[j.query.ref]; const save = fr - t.best.priceEUR;
     const n = Object.keys(t.prices).length;
-    return `<tr><td>${fdate(t.departure)}</td><td>${fdate(t.return)}</td><td>${t.days} j</td>
+    const sub = [t.route, t.seller].filter(Boolean).map(esc).join(" · ");
+    return `<tr><td>${fdate(t.departure)}${sub ? `<br><small>${sub}</small>` : ""}</td><td>${fdate(t.return)}</td><td>${t.days} j</td>
       <td class="p">${eur.format(fr)}</td>
       <td>${n > 1 ? `${flag(t.best.market)} ${esc(t.best.name)} <b>${eur.format(t.best.priceEUR)}</b>` : '<span class="mk">non comparé</span>'}</td>
       <td>${n > 1 && save > 0 ? `<span class="d good">−${eur.format(save)}</span>` : '–'}</td>
-      <td><button class="verify" data-d="${t.departure}" data-r="${t.return}">Vérifier</button></td></tr>`;
+      <td><button class="verify" data-d="${t.departure}" data-r="${t.return}" data-from="${esc(t.verify.from)}" data-to="${esc(t.verify.to)}">Vérifier</button></td></tr>`;
   }).join('');
+  $('#fcoverage').textContent = covText(j.coverage);
   $('#fmeta').textContent = `Source : ${j.source.label}. ${j.cost.calls} appel(s) (${j.cost.cacheHits} servi(s) par le cache). ` +
-    (j.compared ? `Les ${j.compared} meilleures périodes sont comparées sur ${j.marketsChecked.length} pays. ` : 'Cette source a un quota limité : comparaison entre pays seulement via « Vérifier ». ') +
+    (j.compared ? `Les ${j.compared} meilleures périodes sont comparées sur ${j.marketsChecked.length} pays. ` : 'Comparaison entre pays : cliquez « Vérifier » sur une période. ') +
     `Les prix du calendrier sont des estimations : cliquez « Vérifier » pour le prix exact. Change : ${j.fx.source}.`;
 
   // Info-bulle au survol
@@ -79,7 +82,7 @@ function renderFlex(j) {
   $('#heat').onmousemove = (e) => {
     const c = e.target.closest('.c[data-d]'); if (!c) return (tip.hidden = true);
     const h = byDate.get(c.dataset.d);
-    tip.innerHTML = h ? `Départ ${fdate(h.departure)} → retour ${fdate(h.return)} (${h.days} j)<br><b>${eur.format(h.priceEUR)}</b>` : `${fdate(c.dataset.d)} : pas de prix`;
+    tip.innerHTML = h ? `Départ ${fdate(h.departure)} → retour ${fdate(h.return)} (${h.days} j)${h.route ? " · " + esc(h.route) : ""}<br><b>${eur.format(h.priceEUR)}</b>` : `${fdate(c.dataset.d)} : pas de prix`;
     tip.hidden = false; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
   };
   $('#heat').onmouseleave = () => (tip.hidden = true);
@@ -88,7 +91,7 @@ $('#ff').addEventListener('submit', (e) => { e.preventDefault(); submit(e.target
 $('#top').addEventListener('click', (e) => {
   const b = e.target.closest('.verify'); if (!b) return;
   const f = $('#f');
-  f.from.value = $('#ff').from.value; f.to.value = $('#ff').to.value;
+  f.from.value = b.dataset.from; f.to.value = b.dataset.to;
   f.date.value = b.dataset.d; f.return.value = b.dataset.r;
   document.querySelector('.tab[data-tab=exact]').click();
   f.requestSubmit();
@@ -107,6 +110,7 @@ async function loadStatus() {
   }).join('');
 }
 loadStatus();
+fetch("/api/places").then((r) => r.json()).then((ps) => { $("#places").innerHTML = ps.map((p) => `<option value="${p.code}">${esc(p.name)}</option>`).join(""); });
 
 /* ---------- Date précise ---------- */
 $('[name=date]').value = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
@@ -125,10 +129,11 @@ function renderExact(j) {
   $('#count').textContent = `${j.offers.length} offres, ${j.ranking.length} pays`;
   $('#offers').innerHTML = j.offers.slice(0, 200).map((o) => `<tr>
     <td class="p">${eur.format(o.priceEUR)}</td><td class="l">${local(o.price, o.currency)}</td>
-    <td>${flag(o.market)} ${o.market}</td>
+    <td>${flag(o.market)} ${o.market}</td><td>${esc(o.route || "")}</td>
     <td>${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.site)}</a>` : esc(o.site)}${o.simulated ? '<span class="tag">simulé</span>' : ''}${o.selfTransfer ? '<span class="tag">billets séparés</span>' : ''}<br><small>${esc(o.providerLabel)}</small></td>
     <td>${esc(o.carrier)}</td><td>${o.stops ? o.stops : 'direct'}</td><td>${dur(o.durationMin)}</td></tr>`).join('');
   $('#meta').textContent = `Taux de change : ${j.fx.source}${j.fx.date ? ' du ' + j.fx.date : ''}. Sources : ${j.providers.map((p) => p.label).join(', ')}.`;
+  $('#coverage').innerHTML = j.coverage.map((c) => `<b>${esc(c.label)}</b> (${c.markets.join(" ")}) : ${esc(covText(c).replace("Trajets cherchés : ", ""))}`).join("<br>");
 }
 $('#f').addEventListener('submit', (e) => { e.preventDefault(); submit(e.target, '/api/search', (j) => { renderExact(j); loadStatus(); }, $('#banner')); });
 

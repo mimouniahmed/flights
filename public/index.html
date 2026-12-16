@@ -14,8 +14,8 @@
 
 <section id="flex" class="pane">
   <form id="ff">
-    <label>De <input name="from" value="PAR" maxlength="3" required></label>
-    <label>Vers <input name="to" value="TYO" maxlength="3" required></label>
+    <label>De <input name="from" value="PAR" maxlength="3" list="places" required></label>
+    <label>Vers <input name="to" value="TYO" maxlength="3" list="places" required></label>
     <label>Séjour min (jours) <input name="min" type="number" value="10" min="1" max="60" required></label>
     <label>Séjour max (jours) <input name="max" type="number" value="15" min="1" max="60" required></label>
     <label>Sur les <select name="months"><option>3</option><option selected>6</option><option>9</option></select></label>
@@ -35,14 +35,15 @@
       <table><thead><tr><th>Aller</th><th>Retour</th><th>Durée</th><th>Prix en France</th><th>Meilleur pays</th><th>Économie</th><th></th></tr></thead>
       <tbody id="top"></tbody></table>
       <p class="note" id="fmeta"></p>
+      <p class="note" id="fcoverage"></p>
     </section>
   </div>
 </section>
 
 <section id="exact" class="pane" hidden>
   <form id="f">
-    <label>De <input name="from" value="PAR" maxlength="3" required></label>
-    <label>Vers <input name="to" value="TYO" maxlength="3" required></label>
+    <label>De <input name="from" value="PAR" maxlength="3" list="places" required></label>
+    <label>Vers <input name="to" value="TYO" maxlength="3" list="places" required></label>
     <label>Aller <input name="date" type="date" required></label>
     <label>Retour <input name="return" type="date"></label>
     <button>Comparer</button>
@@ -51,13 +52,15 @@
   <main>
     <section><h2>Prix le plus bas par pays</h2><ol id="ranking"></ol></section>
     <section><h2>Offres <small id="count"></small></h2>
-      <table><thead><tr><th>Prix</th><th>Prix local</th><th>Pays</th><th>Site</th><th>Compagnie</th><th>Escales</th><th>Durée</th></tr></thead>
+      <table><thead><tr><th>Prix</th><th>Prix local</th><th>Pays</th><th>Trajet</th><th>Site</th><th>Compagnie</th><th>Escales</th><th>Durée</th></tr></thead>
       <tbody id="offers"></tbody></table>
     </section>
   </main>
   <p class="note" id="meta"></p>
+  <p class="note" id="coverage"></p>
 </section>
 <section id="budget"><h2>Verrou budgétaire <small>quota gratuit restant, aucune dépense possible</small></h2><ul id="blist"></ul></section>
+<datalist id="places"></datalist>
 <div id="tip" hidden></div>
 <script src="/app.js" type="module"></script>
 </body>

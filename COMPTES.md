@@ -49,7 +49,7 @@ Le fichier `.env` contient vos clés : ne le partagez pas et ne le publiez pas.
 
 ### 4. Ignav (prix réels par pays et calendrier)
 - **Ce que ça apporte :** des prix en direct par pays, et une seconde source pour le calendrier.
-- **Quota gratuit :** 1 000 requêtes **une seule fois**, sans renouvellement. Le verrou s'arrête à 950. Une recherche « date précise » en consomme 14. Un calendrier de 6 mois avec une durée de 10 à 15 jours en consomme environ 36.
+- **Quota gratuit :** 1 000 requêtes **une seule fois**, sans renouvellement. Le verrou s'arrête à 950. Une recherche « date précise » en consomme 3 pour Paris → Tokyo (3 pays), jusqu’à 9 avec une zone comme FR → JP. Un calendrier de 6 mois avec une durée de 10 à 15 jours en consomme environ 36.
 - **Inscription :** https://ignav.com/signup (vérification par e-mail).
 - **Clé :** https://ignav.com/dashboard
 - **Dans `.env` :** `IGNAV_KEY=votre_cle`

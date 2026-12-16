@@ -4,6 +4,7 @@ import { PROVIDER_MARKETS } from './config.js';
 import { getRates, toEUR } from './fx.js';
 import { cached } from './cache.js';
 import { pool } from './util.js';
+import { placeLabel } from './places.js';
 
 // Pays interrogés pour une source donnée.
 function marketsFor(p, selected) {
@@ -19,7 +20,11 @@ export async function aggregate({ from, to, date, returnDate, markets }) {
   const fx = await getRates();
   const selected = markets?.length ? markets.map(marketByCode).filter(Boolean) : MARKETS;
   const providers = activeProviders();
-  const jobs = [], skipped = [];
+  const jobs = [], skipped = [], coverage = [];
+  for (const p of providers) {
+    const ms = marketsFor(p, selected).filter((market) => !p.supports || p.supports({ from, to, date, returnDate, market }));
+    if (p.routes && ms.length) coverage.push({ provider: p.id, label: p.label, markets: ms.map((m) => m.code), ...p.routes({ from, to }) });
+  }
   for (const p of providers) for (const market of marketsFor(p, selected)) {
     const q = { from, to, date, returnDate, market };
     if (p.supports && !p.supports(q)) { skipped.push({ provider: p.id, market: market.code }); continue; }
@@ -49,7 +54,7 @@ export async function aggregate({ from, to, date, returnDate, markets }) {
   const ref = byMarket.FR?.min;
   for (const r of ranking) r.vsFR = ref ? Math.round((r.min - ref) * 100) / 100 : null;
 
-  return { query: { from, to, date, returnDate }, fx: { date: fx.date, source: fx.source },
+  return { query: { from, to, date, returnDate, fromLabel: placeLabel(from), toLabel: placeLabel(to) }, coverage, fx: { date: fx.date, source: fx.source },
     providers: providers.map((p) => ({ id: p.id, label: p.label, simulated: !!p.simulated })),
     offers, ranking, errors, skipped, cost: { calls, cacheHits } };
 }

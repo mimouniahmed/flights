@@ -10,6 +10,7 @@ const rnd = (seed) => parseInt(createHash('sha1').update(seed).digest('hex').sli
 export default {
   id: 'demo', label: 'Démo (simulé)', simulated: true, markets: 'all',
   enabled: () => true,
+  routes: (q) => ({ searched: [`${q.from}→${q.to}`], omitted: [] }),
   async search({ date, market }) {
     const { rates } = await getRates();
     const bias = 0.87 + rnd('mkt' + market.code + date) * 0.28;
